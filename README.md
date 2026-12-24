@@ -1,16 +1,21 @@
-# React + Vite
+# VaultZero
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+**VaultZero** is a 100% client-side, zero-knowledge encryption vault and ephemeral secret sharing web application built with React, Vite, and the native browser **Web Crypto API** (`window.crypto.subtle`).
 
-Currently, two official plugins are available:
+All encryption, key derivation, hashing, and decryption occur strictly inside browser memory—no backend database or server ever receives plaintext secrets, passphrases, or files.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Core Features
 
-## React Compiler
+- **Seal Secret (AES-256-GCM):** Encrypt text, API keys, or `.env` blocks using either an auto-generated 256-bit key embedded solely in the URL `#fragment` (`#seal=...&k=...`) or a user-supplied passphrase derived via `PBKDF2-HMAC-SHA256` (310,000 iterations). Supports optional expiration windows and local burn-after-read tracking.
+- **Unseal / Decrypt:** Automatically parses `#seal=` URL fragments on load (or pasted links / armored blocks), validates expiration and GCM authentication tags, and decrypts locally with one-click copy and memory wipe.
+- **File Locker (`.vzero`):** Encrypt any local file into a self-contained `.vzero` container with `SHA-256` integrity verification, and decrypt `.vzero` containers back to their original files.
+- **Encrypted Browser Locker & Key Lab:** Store AES-256-GCM encrypted secret entries in `localStorage` with live raw ciphertext inspection and encrypted backup export, plus CSPRNG passphrase, 256-bit token, ECDSA P-256 keypair, and SHA-256/SHA-512 generators.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Development
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+```bash
+npm install
+npm run dev
+npm run lint
+npm run build
+```
