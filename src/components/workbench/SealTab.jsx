@@ -1,24 +1,11 @@
 import React, { useState } from 'react';
-import {
-  Lock,
-  Copy,
-  Check,
-  KeyRound,
-  Link2,
-  Flame,
-  Eye,
-  EyeOff,
-  Download,
-  ArrowRight,
-  AlertCircle,
-  ShieldCheck,
-} from 'lucide-react';
+import { Copy, Check, Eye, EyeOff, Download, ArrowRight } from 'lucide-react';
 import { sealSecret } from '../../utils/cryptoEngine';
 
 export default function SealTab({ onTestUnseal }) {
   const [label, setLabel] = useState('');
   const [plaintext, setPlaintext] = useState('');
-  const [keyMode, setKeyMode] = useState('auto'); // 'auto' | 'passphrase'
+  const [keyMode, setKeyMode] = useState('auto');
   const [passphrase, setPassphrase] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [ttlMinutes, setTtlMinutes] = useState(60);
@@ -33,7 +20,7 @@ export default function SealTab({ onTestUnseal }) {
     e.preventDefault();
     setError('');
     if (keyMode === 'passphrase' && passphrase.length < 4) {
-      setError('Passphrase must be at least 4 characters when Passphrase Lock is enabled.');
+      setError('Passphrase needs at least 4 characters.');
       return;
     }
 
@@ -48,7 +35,7 @@ export default function SealTab({ onTestUnseal }) {
       });
       setResult(sealed);
     } catch (err) {
-      setError(err.message || 'Encryption failed.');
+      setError(err.message || 'Could not encrypt text.');
     } finally {
       setSealing(false);
     }
@@ -57,7 +44,7 @@ export default function SealTab({ onTestUnseal }) {
   const handleCopy = async (text, type) => {
     await navigator.clipboard.writeText(text);
     setCopiedType(type);
-    setTimeout(() => setCopiedType(''), 1800);
+    setTimeout(() => setCopiedType(''), 1600);
   };
 
   const handleDownloadArmored = () => {
@@ -80,73 +67,71 @@ export default function SealTab({ onTestUnseal }) {
   };
 
   return (
-    <div className="vz-wb-grid">
-      <form onSubmit={handleSeal} className="vz-form-stack">
+    <div className="tool-split">
+      <form onSubmit={handleSeal} className="stack">
         <div>
-          <label className="vz-label" htmlFor="vz-secret-label">
-            <span>Secret Label (Optional, encrypted inside payload)</span>
+          <label className="field-label" htmlFor="vz-secret-label">
+            <span>Label</span>
+            <span className="field-hint">Optional, encrypted inside payload</span>
           </label>
           <input
             id="vz-secret-label"
             type="text"
-            className="vz-input"
-            placeholder="e.g. Production Stripe Key or .env Credentials"
+            className="field-input"
+            placeholder="e.g. Staging database credentials"
             value={label}
             onChange={(e) => setLabel(e.target.value)}
           />
         </div>
 
         <div>
-          <label className="vz-label" htmlFor="vz-secret-input">
-            <span>Plaintext Secret, API Key, or .env Content *</span>
-            <span className="font-mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-              {plaintext.length} chars
-            </span>
+          <label className="field-label" htmlFor="vz-secret-input">
+            <span>Secret text or .env variables</span>
+            <span className="field-hint mono">{plaintext.length} chars</span>
           </label>
           <textarea
             id="vz-secret-input"
-            className="vz-textarea font-mono"
+            className="field-textarea mono"
             required
-            placeholder={'DATABASE_URL=postgres://...\nSTRIPE_SECRET=sk_live_...'}
+            placeholder={'DATABASE_URL=postgres://...\nAPI_KEY=...'}
             value={plaintext}
             onChange={(e) => setPlaintext(e.target.value)}
           />
         </div>
 
         <div>
-          <span className="vz-label">Encryption Key Mode</span>
-          <div className="vz-seg-group">
+          <span className="field-label">Key protection</span>
+          <div className="seg-bar">
             <button
               type="button"
-              className={`vz-seg-btn ${keyMode === 'auto' ? 'active' : ''}`}
+              className={`seg-opt ${keyMode === 'auto' ? 'active' : ''}`}
               onClick={() => setKeyMode('auto')}
             >
-              <Link2 size={14} />
-              <span>One-Time Link Key</span>
+              Random key in link #hash
             </button>
             <button
               type="button"
-              className={`vz-seg-btn ${keyMode === 'passphrase' ? 'active' : ''}`}
+              className={`seg-opt ${keyMode === 'passphrase' ? 'active' : ''}`}
               onClick={() => setKeyMode('passphrase')}
             >
-              <KeyRound size={14} />
-              <span>Custom Passphrase</span>
+              Passphrase (PBKDF2)
             </button>
           </div>
         </div>
 
         {keyMode === 'passphrase' && (
           <div>
-            <label className="vz-label" htmlFor="vz-seal-pass">
-              <span>Shared Passphrase (PBKDF2-SHA256 • 310,000 rounds)</span>
+            <label className="field-label" htmlFor="vz-seal-pass">
+              <span>Passphrase</span>
+              <span className="field-hint">Shared separately from the link</span>
             </label>
             <div style={{ position: 'relative' }}>
               <input
                 id="vz-seal-pass"
                 type={showPass ? 'text' : 'password'}
-                className="vz-input font-mono"
-                style={{ paddingRight: '2.6rem' }}
-                placeholder="Enter strong passphrase shared out-of-band"
+                className="field-input mono"
+                style={{ paddingRight: '2.5rem' }}
+                placeholder="Enter passphrase"
                 value={passphrase}
                 onChange={(e) => setPassphrase(e.target.value)}
               />
@@ -156,124 +141,108 @@ export default function SealTab({ onTestUnseal }) {
                 aria-label="Toggle passphrase visibility"
                 style={{
                   position: 'absolute',
-                  right: '0.75rem',
+                  right: '0.7rem',
                   top: '50%',
                   transform: 'translateY(-50%)',
-                  color: 'var(--text-muted)',
+                  color: 'var(--ink-muted)',
                 }}
               >
-                {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
+                {showPass ? <EyeOff size={15} /> : <Eye size={15} />}
               </button>
             </div>
           </div>
         )}
 
-        <div className="vz-row-2">
+        <div className="cols-2">
           <div>
-            <label className="vz-label" htmlFor="vz-ttl-select">
-              <span>Expiration Window</span>
+            <label className="field-label" htmlFor="vz-ttl-select">
+              <span>Expires after</span>
             </label>
             <select
               id="vz-ttl-select"
-              className="vz-select"
+              className="field-select"
               value={ttlMinutes}
               onChange={(e) => setTtlMinutes(Number(e.target.value))}
             >
-              <option value={15}>15 Minutes</option>
-              <option value={60}>1 Hour</option>
-              <option value={1440}>24 Hours</option>
-              <option value={10080}>7 Days</option>
-              <option value={0}>No Expiry</option>
+              <option value={15}>15 minutes</option>
+              <option value={60}>1 hour</option>
+              <option value={1440}>24 hours</option>
+              <option value={10080}>7 days</option>
+              <option value={0}>Never</option>
             </select>
           </div>
 
-          <div className="vz-toggle-row">
-            <div className="vz-toggle-info">
-              <strong style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                <Flame size={14} style={{ color: 'var(--accent-brass)' }} /> Burn After Read
-              </strong>
-              <span>Blocks repeat unsealing locally</span>
+          <div>
+            <span className="field-label">Read policy</span>
+            <div className="check-row">
+              <label htmlFor="vz-burn-check">
+                <input
+                  id="vz-burn-check"
+                  type="checkbox"
+                  checked={burnAfterRead}
+                  onChange={(e) => setBurnAfterRead(e.target.checked)}
+                />
+                <span>Burn after first read</span>
+              </label>
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={burnAfterRead}
-              className={`vz-switch ${burnAfterRead ? 'on' : ''}`}
-              onClick={() => setBurnAfterRead((v) => !v)}
-            >
-              <span className="vz-switch-knob" />
-            </button>
           </div>
         </div>
 
-        {error && (
-          <div className="vz-alert vz-alert-error">
-            <AlertCircle size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
-            <span>{error}</span>
-          </div>
-        )}
+        {error && <div className="notice notice-error">{error}</div>}
 
-        <div className="vz-action-row">
-          <button type="submit" className="vz-btn vz-btn-primary" disabled={sealing}>
-            <Lock size={16} />
-            <span>{sealing ? 'Encrypting Locally...' : 'Seal Secret with AES-256-GCM'}</span>
+        <div className="btn-row">
+          <button type="submit" className="btn btn-primary" disabled={sealing}>
+            {sealing ? 'Encrypting...' : 'Encrypt secret'}
           </button>
-
           {result && (
-            <button type="button" className="vz-btn vz-btn-ghost" onClick={handleReset}>
-              Clear & Start New
+            <button type="button" className="btn btn-ghost" onClick={handleReset}>
+              Reset
             </button>
           )}
         </div>
       </form>
 
-      {/* Right Column: Live Output & Cryptographic Inspector */}
-      <div className="vz-inspector-card">
-        <div className="vz-inspector-head">
-          <span className="vz-inspector-title">
-            <ShieldCheck size={15} style={{ color: result ? 'var(--accent-mint)' : 'var(--text-muted)' }} />
-            <span>{result ? 'Sealed Payload Ready' : 'Cryptographic Output'}</span>
-          </span>
-          {result && (
-            <span className="font-mono" style={{ fontSize: '0.72rem', color: 'var(--accent-mint)' }}>
-              {result.ciphertextBytes} B CIPHERTEXT
-            </span>
-          )}
+      <div className="output-pane">
+        <div className="output-head">
+          <span>{result ? 'ENCRYPTED OUTPUT' : 'OUTPUT'}</span>
+          {result && <span>{result.ciphertextBytes} bytes</span>}
         </div>
 
         {!result ? (
-          <div style={{ padding: '1.25rem 0', fontSize: '0.88rem', color: 'var(--text-muted)', lineHeight: 1.65 }}>
-            Your plaintext never leaves this browser tab. Clicking <strong style={{ color: 'var(--text-primary)' }}>Seal Secret</strong> generates a fresh 96-bit IV, encrypts via <code className="font-mono">AES-256-GCM</code>, and builds a zero-knowledge URL fragment (<code className="font-mono">#seal=...</code>) plus an armored payload.
-          </div>
+          <p className="output-empty">
+            Encryption runs in browser memory using AES-256-GCM with a random 96-bit IV. When finished, you get a shareable URL containing the encrypted payload in its <code className="mono">#seal=</code> fragment and an armored text block.
+          </p>
         ) : (
           <>
             <div>
-              <span className="vz-label">Zero-Knowledge Share Link (Key lives only in #fragment)</span>
-              <div className="vz-code-box">{result.shareUrl}</div>
+              <div style={{ fontSize: '0.75rem', color: '#a1a1aa', marginBottom: '0.35rem' }}>
+                Share link
+              </div>
+              <div className="output-code">{result.shareUrl}</div>
             </div>
 
-            <div className="vz-action-row">
+            <div className="btn-row">
               <button
                 type="button"
-                className="vz-btn vz-btn-primary vz-btn-sm"
+                className="btn btn-primary btn-sm"
                 onClick={() => handleCopy(result.shareUrl, 'link')}
               >
                 {copiedType === 'link' ? <Check size={14} /> : <Copy size={14} />}
-                <span>{copiedType === 'link' ? 'Copied Link' : 'Copy Share Link'}</span>
+                <span>{copiedType === 'link' ? 'Copied' : 'Copy link'}</span>
               </button>
 
               <button
                 type="button"
-                className="vz-btn vz-btn-secondary vz-btn-sm"
+                className="btn btn-secondary btn-sm"
                 onClick={() => handleCopy(result.armored, 'armored')}
               >
                 {copiedType === 'armored' ? <Check size={14} /> : <Copy size={14} />}
-                <span>{copiedType === 'armored' ? 'Copied Block' : 'Copy Armored Block'}</span>
+                <span>{copiedType === 'armored' ? 'Copied' : 'Copy text block'}</span>
               </button>
 
               <button
                 type="button"
-                className="vz-btn vz-btn-secondary vz-btn-sm"
+                className="btn btn-secondary btn-sm"
                 onClick={handleDownloadArmored}
               >
                 <Download size={14} />
@@ -282,38 +251,38 @@ export default function SealTab({ onTestUnseal }) {
 
               <button
                 type="button"
-                className="vz-btn vz-btn-ghost vz-btn-sm"
+                className="btn btn-secondary btn-sm"
                 onClick={() => onTestUnseal(result.shareUrl)}
               >
-                <span>Open in Unseal</span>
-                <ArrowRight size={14} />
+                <span>Test decrypt</span>
+                <ArrowRight size={13} />
               </button>
             </div>
 
-            <div className="vz-spec-list">
-              <div className="vz-spec-row">
-                <span className="vz-spec-key">ALGORITHM</span>
-                <span className="vz-spec-val mint">AES-256-GCM ({result.requiresPassphrase ? 'PBKDF2' : 'RAW-256'})</span>
+            <div className="kv-list">
+              <div className="kv-row">
+                <span>Cipher</span>
+                <span>AES-256-GCM ({result.requiresPassphrase ? 'PBKDF2' : 'RAW-256'})</span>
               </div>
-              <div className="vz-spec-row">
-                <span className="vz-spec-key">IV (96-BIT CSPRNG)</span>
-                <span className="vz-spec-val">{result.ivHex}</span>
+              <div className="kv-row">
+                <span>IV</span>
+                <span>{result.ivHex}</span>
               </div>
               {result.saltHex && (
-                <div className="vz-spec-row">
-                  <span className="vz-spec-key">SALT (128-BIT)</span>
-                  <span className="vz-spec-val">{result.saltHex}</span>
+                <div className="kv-row">
+                  <span>Salt</span>
+                  <span>{result.saltHex}</span>
                 </div>
               )}
-              <div className="vz-spec-row">
-                <span className="vz-spec-key">SHA-256 FINGERPRINT</span>
-                <span className="vz-spec-val brass">{result.fingerprint}</span>
+              <div className="kv-row">
+                <span>SHA-256</span>
+                <span>{result.fingerprint}</span>
               </div>
-              <div className="vz-spec-row">
-                <span className="vz-spec-key">POLICY</span>
-                <span className="vz-spec-val">
+              <div className="kv-row">
+                <span>Policy</span>
+                <span>
                   {result.expiresAt ? `Expires ${new Date(result.expiresAt).toLocaleTimeString()}` : 'No expiry'}
-                  {burnAfterRead ? ' • Burn-after-read' : ''}
+                  {burnAfterRead ? ' / Burn after read' : ''}
                 </span>
               </div>
             </div>

@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Play } from 'lucide-react';
 import { sealSecret } from '../utils/cryptoEngine';
 
 export default function HowToUseSection({ onLoadDemoSecret }) {
@@ -8,23 +7,23 @@ export default function HowToUseSection({ onLoadDemoSecret }) {
   const steps = [
     {
       num: '01',
-      title: 'Choose What You Want to Protect',
-      desc: 'Use Seal Secret for text, passwords, or .env configs; use File Locker to wrap any binary file into an encrypted .vzero container; or open Vault & Key Lab for persistent local storage and key generation.',
+      title: 'Share a secret or .env snippet',
+      desc: 'Open the Encrypt text tab, paste your API key or config, and pick either a random key inside the link hash or a separate passphrase. Copy the generated link and send it—the server hosting this page never receives the secret.',
     },
     {
       num: '02',
-      title: 'Pick One-Time Link Key or Passphrase',
-      desc: 'Choose One-Time Link Key to embed a random 256-bit key inside the URL #fragment, or choose Custom Passphrase so the link alone is useless without a passphrase shared over a separate channel.',
+      title: 'Set expiration or burn-after-read',
+      desc: 'Choose how long the payload stays valid. When Burn after first read is checked, the recipient browser records the payload ID locally after decryption and blocks reopening it on that device.',
     },
     {
       num: '03',
-      title: 'Set Expiry & Burn-After-Read Policy',
-      desc: 'Set an automatic expiration window (15 minutes to 7 days) and toggle Burn After Read to block repeat decryption on the recipient browser after the secret is unsealed once.',
+      title: 'Lock files into .vzero containers',
+      desc: 'Switch to Files (.vzero) to encrypt PDFs, SSH keys, or archives before backing them up or emailing them. VaultZero records the SHA-256 hash inside the encrypted container and checks it when decrypting.',
     },
     {
       num: '04',
-      title: 'Share Link or Unseal Locally',
-      desc: 'Send the generated #seal link or .vzero file. When the recipient opens it in VaultZero, their browser automatically detects the payload and decrypts it locally after verifying the AES-GCM tag.',
+      title: 'Store notes locally or generate keys',
+      desc: 'Use Locker & keys to keep an AES-256-GCM encrypted list inside localStorage (you can inspect the raw ciphertext right next to it), or generate random passphrases, 256-bit keys, and P-256 keypairs.',
     },
   ];
 
@@ -33,9 +32,9 @@ export default function HowToUseSection({ onLoadDemoSecret }) {
     try {
       const demoPass = 'vaultzero-demo-2026';
       const sealed = await sealSecret({
-        label: 'Sample Staging .env Secrets',
+        label: 'Sample Staging .env',
         plaintext:
-          'STRIPE_WEBHOOK_SECRET=whsec_sample_88f2a9c41\nPOSTGRES_URI=postgres://readonly:demo@db.internal:5432/app\nNOTE=Decrypted 100% locally via WebCrypto AES-256-GCM!',
+          'STRIPE_WEBHOOK_SECRET=whsec_sample_88f2a9c41\nPOSTGRES_URI=postgres://readonly:demo@db.internal:5432/app\nNOTE=Decrypted locally via WebCrypto AES-256-GCM.',
         passphrase: demoPass,
         ttlMinutes: 60,
         burnAfterRead: false,
@@ -47,46 +46,39 @@ export default function HowToUseSection({ onLoadDemoSecret }) {
   };
 
   return (
-    <section className="vz-section" id="how-to-use">
-      <div className="container">
-        <div className="vz-section-head">
-          <div className="vz-eyebrow">Step-by-Step Guide</div>
-          <h2 style={{ marginTop: '0.85rem' }}>
-            How to Use VaultZero in Under 30 Seconds
-          </h2>
+    <section className="doc-section" id="how-to-use">
+      <div className="wrap editorial-grid">
+        <div className="editorial-lead">
+          <h2>How to use it</h2>
           <p>
-            No account setup or CLI installation needed. Follow these four steps to seal, share, or store sensitive information safely.
+            No sign-up or CLI required. Everything works from the four tabs above.
           </p>
         </div>
 
-        <div className="vz-howto-grid">
-          {steps.map((step) => (
-            <div key={step.num} className="vz-panel vz-howto-card">
-              <div className="vz-step-num">{step.num}</div>
-              <div>
-                <h3>{step.title}</h3>
-                <p>{step.desc}</p>
+        <div>
+          <div className="usage-list">
+            {steps.map((step) => (
+              <div key={step.num} className="usage-item">
+                <span className="usage-num">{step.num}</span>
+                <div>
+                  <h3>{step.title}</h3>
+                  <p>{step.desc}</p>
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="vz-panel-elevated vz-demo-banner">
-          <div>
-            <h4>Want to see real decryption in action right now?</h4>
-            <p>
-              Generate a real passphrase-locked sample secret and load it straight into the Unseal tab to test VaultZero yourself.
-            </p>
+            ))}
           </div>
-          <button
-            type="button"
-            className="vz-btn vz-btn-primary"
-            onClick={handleTryDemo}
-            disabled={loadingDemo}
-          >
-            <Play size={15} />
-            <span>{loadingDemo ? 'Generating Demo...' : 'Test With Live Sample Secret'}</span>
-          </button>
+
+          <div className="demo-strip">
+            <p>Want to test decryption first? Load a sample passphrase-locked payload.</p>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={handleTryDemo}
+              disabled={loadingDemo}
+            >
+              {loadingDemo ? 'Creating sample...' : 'Load sample secret'}
+            </button>
+          </div>
         </div>
       </div>
     </section>

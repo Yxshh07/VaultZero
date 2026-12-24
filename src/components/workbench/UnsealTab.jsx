@@ -1,16 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import {
-  Unlock,
-  Copy,
-  Check,
-  AlertCircle,
-  Eye,
-  EyeOff,
-  Trash2,
-  Clock,
-  Flame,
-  ShieldCheck,
-} from 'lucide-react';
+import { Copy, Check, Eye, EyeOff, Trash2 } from 'lucide-react';
 import { parseSealedInput, unsealSecret, isSecretBurned } from '../../utils/cryptoEngine';
 
 export default function UnsealTab({ externalPayload, demoPassphraseHint }) {
@@ -58,9 +47,9 @@ export default function UnsealTab({ externalPayload, demoPassphraseHint }) {
       setDecrypted(res);
     } catch (err) {
       if (err.message === 'PASSPHRASE_REQUIRED') {
-        setError('This payload is passphrase-locked. Enter the passphrase to unseal it.');
+        setError('This payload is locked with a passphrase. Enter it below.');
       } else {
-        setError(err.message || 'Could not unseal payload.');
+        setError(err.message || 'Decryption failed.');
       }
     } finally {
       setUnsealing(false);
@@ -71,7 +60,7 @@ export default function UnsealTab({ externalPayload, demoPassphraseHint }) {
     if (!decrypted) return;
     await navigator.clipboard.writeText(decrypted.plaintext);
     setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
+    setTimeout(() => setCopied(false), 1600);
   };
 
   const handleWipeMemory = () => {
@@ -85,17 +74,17 @@ export default function UnsealTab({ externalPayload, demoPassphraseHint }) {
   };
 
   return (
-    <div className="vz-wb-grid">
-      <form onSubmit={handleUnseal} className="vz-form-stack">
+    <div className="tool-split">
+      <form onSubmit={handleUnseal} className="stack">
         <div>
-          <label className="vz-label" htmlFor="vz-unseal-input">
-            <span>VaultZero Share Link or Armored Block *</span>
+          <label className="field-label" htmlFor="vz-unseal-input">
+            <span>VaultZero link or armored text block</span>
           </label>
           <textarea
             id="vz-unseal-input"
-            className="vz-textarea font-mono"
+            className="field-textarea mono"
             required
-            placeholder="Paste a VaultZero #seal=... link or -----BEGIN VAULTZERO SEALED PAYLOAD----- block"
+            placeholder="Paste a #seal=... URL or -----BEGIN VAULTZERO SEALED PAYLOAD----- block"
             value={rawInput}
             onChange={(e) => {
               setRawInput(e.target.value);
@@ -107,25 +96,24 @@ export default function UnsealTab({ externalPayload, demoPassphraseHint }) {
         </div>
 
         {demoPassphraseHint && (
-          <div className="vz-alert vz-alert-brass">
-            <Clock size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
+          <div className="notice notice-warn">
             <span>
-              Demo secret loaded! Enter passphrase <code className="font-mono">{demoPassphraseHint}</code> below and click <strong>Unseal Locally</strong>.
+              Sample secret loaded. Enter passphrase <code className="mono">{demoPassphraseHint}</code> and click Decrypt.
             </span>
           </div>
         )}
 
         {parsedMeta?.valid && parsedMeta.requiresPassphrase && (
           <div>
-            <label className="vz-label" htmlFor="vz-unseal-pass">
-              <span>Passphrase Required to Derive Decryption Key</span>
+            <label className="field-label" htmlFor="vz-unseal-pass">
+              <span>Passphrase</span>
             </label>
             <div style={{ position: 'relative' }}>
               <input
                 id="vz-unseal-pass"
                 type={showPass ? 'text' : 'password'}
-                className="vz-input font-mono"
-                style={{ paddingRight: '2.6rem' }}
+                className="field-input mono"
+                style={{ paddingRight: '2.5rem' }}
                 placeholder="Enter passphrase"
                 value={passphrase}
                 onChange={(e) => setPassphrase(e.target.value)}
@@ -136,97 +124,84 @@ export default function UnsealTab({ externalPayload, demoPassphraseHint }) {
                 aria-label="Toggle passphrase visibility"
                 style={{
                   position: 'absolute',
-                  right: '0.75rem',
+                  right: '0.7rem',
                   top: '50%',
                   transform: 'translateY(-50%)',
-                  color: 'var(--text-muted)',
+                  color: 'var(--ink-muted)',
                 }}
               >
-                {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
+                {showPass ? <EyeOff size={15} /> : <Eye size={15} />}
               </button>
             </div>
           </div>
         )}
 
-        {error && (
-          <div className="vz-alert vz-alert-error">
-            <AlertCircle size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
-            <span>{error}</span>
-          </div>
-        )}
+        {error && <div className="notice notice-error">{error}</div>}
 
-        <div className="vz-action-row">
-          <button type="submit" className="vz-btn vz-btn-primary" disabled={unsealing || !rawInput.trim()}>
-            <Unlock size={16} />
-            <span>{unsealing ? 'Deriving Key & Decrypting...' : 'Unseal Locally'}</span>
+        <div className="btn-row">
+          <button type="submit" className="btn btn-primary" disabled={unsealing || !rawInput.trim()}>
+            {unsealing ? 'Decrypting...' : 'Decrypt'}
           </button>
 
           {(rawInput || decrypted) && (
-            <button type="button" className="vz-btn vz-btn-danger" onClick={handleWipeMemory}>
-              <Trash2 size={15} />
-              <span>Wipe From Memory</span>
+            <button type="button" className="btn btn-danger" onClick={handleWipeMemory}>
+              <Trash2 size={14} />
+              <span>Clear</span>
             </button>
           )}
         </div>
       </form>
 
-      {/* Right Column: Envelope Inspection & Plaintext Reveal */}
-      <div className="vz-inspector-card">
-        <div className="vz-inspector-head">
-          <span className="vz-inspector-title">
-            <ShieldCheck size={15} style={{ color: decrypted ? 'var(--accent-mint)' : 'var(--text-muted)' }} />
-            <span>{decrypted ? 'Authenticated & Unsealed' : 'Envelope Inspection'}</span>
-          </span>
-          {parsedMeta?.valid && (
-            <span className="font-mono" style={{ fontSize: '0.72rem', color: 'var(--accent-brass)' }}>
-              ID: {parsedMeta.id}
-            </span>
-          )}
+      <div className="output-pane">
+        <div className="output-head">
+          <span>{decrypted ? 'DECRYPTED TEXT' : 'PAYLOAD INFO'}</span>
+          {parsedMeta?.valid && <span>ID: {parsedMeta.id}</span>}
         </div>
 
         {!parsedMeta && (
-          <div style={{ padding: '1.25rem 0', fontSize: '0.88rem', color: 'var(--text-muted)', lineHeight: 1.65 }}>
-            Paste a VaultZero link or armored block on the left, or open any <code className="font-mono">#seal=...</code> URL directly. VaultZero verifies the AES-GCM authentication tag before displaying plaintext.
-          </div>
+          <p className="output-empty">
+            Paste a link or payload on the left, or open any <code className="mono">#seal=...</code> URL directly. The browser verifies the AES-GCM tag before showing the plaintext.
+          </p>
         )}
 
         {parsedMeta && !parsedMeta.valid && (
-          <div className="vz-alert vz-alert-error">
-            <AlertCircle size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
-            <span>Input is not a recognized VaultZero sealed payload.</span>
-          </div>
+          <div className="notice notice-error">Input is not a valid VaultZero payload.</div>
         )}
 
         {parsedMeta?.valid && !decrypted && (
-          <div className="vz-spec-list">
-            <div className="vz-spec-row">
-              <span className="vz-spec-key">CIPHER / KDF</span>
-              <span className="vz-spec-val">{parsedMeta.alg} / {parsedMeta.kdf}</span>
+          <div className="kv-list">
+            <div className="kv-row">
+              <span>Format</span>
+              <span>{parsedMeta.alg} / {parsedMeta.kdf}</span>
             </div>
-            <div className="vz-spec-row">
-              <span className="vz-spec-key">KEY SOURCE</span>
-              <span className="vz-spec-val brass">
+            <div className="kv-row">
+              <span>Key</span>
+              <span>
                 {parsedMeta.requiresPassphrase
                   ? 'Passphrase required'
                   : parsedMeta.hasEmbeddedKey
-                  ? 'Embedded in URL fragment'
+                  ? 'Included in URL fragment'
                   : 'Missing key fragment'}
               </span>
             </div>
-            <div className="vz-spec-row">
-              <span className="vz-spec-key">EXPIRATION</span>
-              <span className="vz-spec-val" style={{ color: parsedMeta.expired ? 'var(--accent-coral)' : undefined }}>
+            <div className="kv-row">
+              <span>Expires</span>
+              <span>
                 {parsedMeta.expired
-                  ? 'EXPIRED'
+                  ? 'Expired'
                   : parsedMeta.exp
                   ? new Date(parsedMeta.exp).toLocaleString()
-                  : 'No expiration'}
+                  : 'Never'}
               </span>
             </div>
-            <div className="vz-spec-row">
-              <span className="vz-spec-key">BURN-AFTER-READ</span>
-              <span className="vz-spec-val" style={{ color: parsedMeta.alreadyBurned ? 'var(--accent-coral)' : undefined }}>
-                {parsedMeta.alreadyBurned ? 'ALREADY BURNED ON THIS DEVICE' : parsedMeta.burn ? 'Enabled' : 'Disabled'}
+            <div className="kv-row">
+              <span>Burn after read</span>
+              <span>
+                {parsedMeta.alreadyBurned
+                  ? 'Already burned in this browser'
+                  : parsedMeta.burn
+                  ? 'Enabled'
+                  : 'Off'}
               </span>
             </div>
           </div>
@@ -235,30 +210,26 @@ export default function UnsealTab({ externalPayload, demoPassphraseHint }) {
         {decrypted && (
           <>
             {decrypted.label && (
-              <div style={{ fontSize: '0.84rem', color: 'var(--accent-brass)', fontWeight: 600 }}>
-                Label: {decrypted.label}
+              <div style={{ fontSize: '0.82rem', color: '#d4d4d8', fontWeight: 500 }}>
+                {decrypted.label}
               </div>
             )}
 
-            <div className="vz-plaintext-reveal">{decrypted.plaintext}</div>
+            <div className="output-plain">{decrypted.plaintext}</div>
 
             {decrypted.burned && (
-              <div className="vz-alert vz-alert-brass">
-                <Flame size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
-                <span>
-                  Burn-after-read enforced: this secret ID has been marked destroyed in this browser and cannot be unsealed again here.
-                </span>
+              <div className="notice notice-warn">
+                Burn after read: this payload ID is now marked as read in this browser and cannot be reopened here.
               </div>
             )}
 
-            <div className="vz-action-row">
-              <button type="button" className="vz-btn vz-btn-primary vz-btn-sm" onClick={handleCopyPlaintext}>
+            <div className="btn-row">
+              <button type="button" className="btn btn-primary btn-sm" onClick={handleCopyPlaintext}>
                 {copied ? <Check size={14} /> : <Copy size={14} />}
-                <span>{copied ? 'Copied Plaintext' : 'Copy Secret'}</span>
+                <span>{copied ? 'Copied' : 'Copy text'}</span>
               </button>
-              <button type="button" className="vz-btn vz-btn-secondary vz-btn-sm" onClick={handleWipeMemory}>
-                <Trash2 size={14} />
-                <span>Clear & Lock</span>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={handleWipeMemory}>
+                Clear
               </button>
             </div>
           </>

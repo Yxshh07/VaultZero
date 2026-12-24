@@ -1,15 +1,5 @@
 import React, { useState, useRef } from 'react';
-import {
-  FileLock2,
-  Upload,
-  Download,
-  Lock,
-  Unlock,
-  AlertCircle,
-  CheckCircle2,
-  Eye,
-  EyeOff,
-} from 'lucide-react';
+import { Upload, Download, Eye, EyeOff } from 'lucide-react';
 import { encryptFile, decryptFile } from '../../utils/cryptoEngine';
 
 function formatBytes(bytes) {
@@ -19,7 +9,7 @@ function formatBytes(bytes) {
 }
 
 export default function FileVaultTab() {
-  const [mode, setMode] = useState('encrypt'); // 'encrypt' | 'decrypt'
+  const [mode, setMode] = useState('encrypt');
   const [file, setFile] = useState(null);
   const [passphrase, setPassphrase] = useState('');
   const [showPass, setShowPass] = useState(false);
@@ -70,40 +60,38 @@ export default function FileVaultTab() {
   };
 
   return (
-    <div className="vz-wb-grid">
-      <form onSubmit={handleProcess} className="vz-form-stack">
+    <div className="tool-split">
+      <form onSubmit={handleProcess} className="stack">
         <div>
-          <span className="vz-label">File Operation</span>
-          <div className="vz-seg-group">
+          <span className="field-label">Mode</span>
+          <div className="seg-bar">
             <button
               type="button"
-              className={`vz-seg-btn ${mode === 'encrypt' ? 'active' : ''}`}
+              className={`seg-opt ${mode === 'encrypt' ? 'active' : ''}`}
               onClick={() => {
                 setMode('encrypt');
                 setOutput(null);
                 setError('');
               }}
             >
-              <Lock size={14} />
-              <span>Encrypt File → .vzero</span>
+              Encrypt file
             </button>
             <button
               type="button"
-              className={`vz-seg-btn ${mode === 'decrypt' ? 'active' : ''}`}
+              className={`seg-opt ${mode === 'decrypt' ? 'active' : ''}`}
               onClick={() => {
                 setMode('decrypt');
                 setOutput(null);
                 setError('');
               }}
             >
-              <Unlock size={14} />
-              <span>Decrypt .vzero File</span>
+              Decrypt .vzero
             </button>
           </div>
         </div>
 
         <div
-          className={`vz-dropzone ${dragOver ? 'dragover' : ''}`}
+          className={`file-drop ${dragOver ? 'over' : ''}`}
           onClick={() => inputRef.current?.click()}
           onDragOver={(e) => {
             e.preventDefault();
@@ -123,42 +111,38 @@ export default function FileVaultTab() {
             accept={mode === 'decrypt' ? '.vzero,application/json' : undefined}
             onChange={(e) => handleSelectFile(e.target.files?.[0])}
           />
-          <div className="vz-dropzone-icon">
-            <Upload size={20} />
-          </div>
+          <Upload size={18} style={{ color: 'var(--ink-secondary)' }} />
           {file ? (
             <>
-              <strong style={{ fontSize: '0.94rem', color: 'var(--text-primary)' }}>{file.name}</strong>
-              <span className="font-mono" style={{ fontSize: '0.76rem', color: 'var(--accent-mint)' }}>
-                {formatBytes(file.size)} • Ready to {mode}
+              <strong style={{ fontSize: '0.88rem' }}>{file.name}</strong>
+              <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>
+                {formatBytes(file.size)}
               </span>
             </>
           ) : (
             <>
-              <strong style={{ fontSize: '0.92rem', color: 'var(--text-primary)' }}>
-                {mode === 'encrypt'
-                  ? 'Drop any file here or click to browse'
-                  : 'Drop a .vzero encrypted container here'}
+              <strong style={{ fontSize: '0.88rem' }}>
+                {mode === 'encrypt' ? 'Choose or drop a file' : 'Choose or drop a .vzero file'}
               </strong>
-              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                Processed 100% in browser memory — never uploaded anywhere
+              <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
+                Encrypted in browser memory, never uploaded
               </span>
             </>
           )}
         </div>
 
         <div>
-          <label className="vz-label" htmlFor="vz-file-pass">
-            <span>File Encryption Passphrase *</span>
+          <label className="field-label" htmlFor="vz-file-pass">
+            <span>Passphrase</span>
           </label>
           <div style={{ position: 'relative' }}>
             <input
               id="vz-file-pass"
               type={showPass ? 'text' : 'password'}
               required
-              className="vz-input font-mono"
-              style={{ paddingRight: '2.6rem' }}
-              placeholder={mode === 'encrypt' ? 'Create passphrase (min 4 chars)' : 'Enter file passphrase'}
+              className="field-input mono"
+              style={{ paddingRight: '2.5rem' }}
+              placeholder={mode === 'encrypt' ? 'Minimum 4 characters' : 'Enter file passphrase'}
               value={passphrase}
               onChange={(e) => setPassphrase(e.target.value)}
             />
@@ -168,88 +152,74 @@ export default function FileVaultTab() {
               aria-label="Toggle passphrase visibility"
               style={{
                 position: 'absolute',
-                right: '0.75rem',
+                right: '0.7rem',
                 top: '50%',
                 transform: 'translateY(-50%)',
-                color: 'var(--text-muted)',
+                color: 'var(--ink-muted)',
               }}
             >
-              {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
+              {showPass ? <EyeOff size={15} /> : <Eye size={15} />}
             </button>
           </div>
         </div>
 
-        {error && (
-          <div className="vz-alert vz-alert-error">
-            <AlertCircle size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
-            <span>{error}</span>
-          </div>
-        )}
+        {error && <div className="notice notice-error">{error}</div>}
 
-        <button type="submit" className="vz-btn vz-btn-primary" disabled={processing || !file}>
-          <FileLock2 size={16} />
-          <span>
+        <div>
+          <button type="submit" className="btn btn-primary" disabled={processing || !file}>
             {processing
-              ? 'Processing Bytes...'
+              ? 'Processing...'
               : mode === 'encrypt'
-              ? 'Encrypt & Package .vzero'
-              : 'Decrypt & Verify Integrity'}
-          </span>
-        </button>
+              ? 'Encrypt to .vzero'
+              : 'Decrypt file'}
+          </button>
+        </div>
       </form>
 
-      <div className="vz-inspector-card">
-        <div className="vz-inspector-head">
-          <span className="vz-inspector-title">
-            <CheckCircle2 size={15} style={{ color: output ? 'var(--accent-mint)' : 'var(--text-muted)' }} />
-            <span>{output ? 'File Operation Verified' : 'File Integrity Report'}</span>
-          </span>
+      <div className="output-pane">
+        <div className="output-head">
+          <span>{output ? 'FILE READY' : 'FILE STATUS'}</span>
         </div>
 
         {!output ? (
-          <div style={{ padding: '1.25rem 0', fontSize: '0.88rem', color: 'var(--text-muted)', lineHeight: 1.65 }}>
-            VaultZero hashes your file with <code className="font-mono">SHA-256</code> before encrypting with <code className="font-mono">AES-256-GCM</code> and a 310,000-round <code className="font-mono">PBKDF2</code> key. On decryption, the original filename, MIME type, and checksum are verified before download.
-          </div>
+          <p className="output-empty">
+            Files are hashed with SHA-256 and encrypted with AES-256-GCM using a key derived from your passphrase. On decryption, the checksum is verified before saving the restored file.
+          </p>
         ) : (
           <>
-            <div className="vz-alert vz-alert-success">
-              <CheckCircle2 size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
-              <span>
-                {output.kind === 'encrypted'
-                  ? `Encrypted container "${output.downloadName}" is ready to download.`
-                  : `SHA-256 verified! Original file "${output.fileName}" restored cleanly.`}
-              </span>
+            <div className="notice notice-ok">
+              {output.kind === 'encrypted'
+                ? `Created ${output.downloadName}`
+                : `Checksum matched. Restored ${output.fileName}`}
             </div>
 
-            <div className="vz-spec-list">
-              <div className="vz-spec-row">
-                <span className="vz-spec-key">OUTPUT FILE</span>
-                <span className="vz-spec-val">
-                  {output.kind === 'encrypted' ? output.downloadName : output.fileName}
-                </span>
+            <div className="kv-list">
+              <div className="kv-row">
+                <span>Filename</span>
+                <span>{output.kind === 'encrypted' ? output.downloadName : output.fileName}</span>
               </div>
-              <div className="vz-spec-row">
-                <span className="vz-spec-key">SIZE</span>
-                <span className="vz-spec-val">
+              <div className="kv-row">
+                <span>Size</span>
+                <span>
                   {output.kind === 'encrypted'
-                    ? `${formatBytes(output.originalSize)} → ${formatBytes(output.encryptedSize)}`
+                    ? `${formatBytes(output.originalSize)} -> ${formatBytes(output.encryptedSize)}`
                     : formatBytes(output.size)}
                 </span>
               </div>
-              <div className="vz-spec-row">
-                <span className="vz-spec-key">SHA-256 CHECKSUM</span>
-                <span className="vz-spec-val mint">
+              <div className="kv-row">
+                <span>SHA-256</span>
+                <span>
                   {(output.kind === 'encrypted' ? output.originalHash : output.sha256).slice(0, 24)}...
                 </span>
               </div>
             </div>
 
-            <button type="button" className="vz-btn vz-btn-primary" onClick={handleDownloadOutput}>
-              <Download size={16} />
-              <span>
-                Download {output.kind === 'encrypted' ? output.downloadName : output.fileName}
-              </span>
-            </button>
+            <div>
+              <button type="button" className="btn btn-primary btn-sm" onClick={handleDownloadOutput}>
+                <Download size={14} />
+                <span>Download {output.kind === 'encrypted' ? output.downloadName : output.fileName}</span>
+              </button>
+            </div>
           </>
         )}
       </div>

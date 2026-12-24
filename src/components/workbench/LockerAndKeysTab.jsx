@@ -1,19 +1,5 @@
 import React, { useState } from 'react';
-import {
-  KeyRound,
-  Lock,
-  Unlock,
-  Plus,
-  Copy,
-  Check,
-  Trash2,
-  RefreshCw,
-  Eye,
-  EyeOff,
-  AlertCircle,
-  Database,
-  Download,
-} from 'lucide-react';
+import { Copy, Check, Trash2, RefreshCw, Eye, EyeOff, Download } from 'lucide-react';
 import {
   generatePassphrase,
   generateToken,
@@ -28,9 +14,8 @@ import {
 } from '../../utils/cryptoEngine';
 
 export default function LockerAndKeysTab() {
-  const [subMode, setSubMode] = useState('locker'); // 'locker' | 'keygen'
+  const [subMode, setSubMode] = useState('locker');
 
-  // --- Encrypted Browser Locker State ---
   const [lockerExists, setLockerExists] = useState(() => hasLocalLocker());
   const [masterPass, setMasterPass] = useState('');
   const [unlockedPass, setUnlockedPass] = useState('');
@@ -43,7 +28,6 @@ export default function LockerAndKeysTab() {
   const [revealedIds, setRevealedIds] = useState({});
   const [copiedId, setCopiedId] = useState('');
 
-  // --- Crypto Key & Hash Lab State ---
   const [wordCount, setWordCount] = useState(6);
   const [passResult, setPassResult] = useState(() => generatePassphrase(6));
   const [tokenFormat, setTokenFormat] = useState('base64url');
@@ -52,7 +36,6 @@ export default function LockerAndKeysTab() {
   const [hashInput, setHashInput] = useState('');
   const [hashOutput, setHashOutput] = useState({ sha256: '', sha512: '' });
 
-  // Locker Handlers
   const handleCreateOrUnlock = async (e) => {
     e.preventDefault();
     setLockerError('');
@@ -125,7 +108,7 @@ export default function LockerAndKeysTab() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `vaultzero-locker-backup.vzero.json`;
+    a.download = 'vaultzero-locker-backup.vzero.json';
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -136,7 +119,6 @@ export default function LockerAndKeysTab() {
     setTimeout(() => setCopiedId(''), 1600);
   };
 
-  // Keygen Handlers
   const handleGenerateKeypair = async () => {
     const kp = await generateAsymmetricKeypair();
     setKeypair(kp);
@@ -153,206 +135,189 @@ export default function LockerAndKeysTab() {
   };
 
   return (
-    <div className="vz-form-stack">
-      <div className="vz-seg-group" style={{ maxWidth: '460px' }}>
+    <div className="stack">
+      <div className="seg-bar" style={{ maxWidth: '380px' }}>
         <button
           type="button"
-          className={`vz-seg-btn ${subMode === 'locker' ? 'active' : ''}`}
+          className={`seg-opt ${subMode === 'locker' ? 'active' : ''}`}
           onClick={() => setSubMode('locker')}
         >
-          <Database size={14} />
-          <span>Encrypted Browser Locker</span>
+          Browser locker
         </button>
         <button
           type="button"
-          className={`vz-seg-btn ${subMode === 'keygen' ? 'active' : ''}`}
+          className={`seg-opt ${subMode === 'keygen' ? 'active' : ''}`}
           onClick={() => setSubMode('keygen')}
         >
-          <KeyRound size={14} />
-          <span>Key & Hash Lab</span>
+          Key & hash tools
         </button>
       </div>
 
       {subMode === 'locker' ? (
-        <div className="vz-wb-grid">
-          <div className="vz-form-stack">
+        <div className="tool-split">
+          <div className="stack">
             {!isUnlocked ? (
-              <form onSubmit={handleCreateOrUnlock} className="vz-form-stack">
-                <div className="vz-alert vz-alert-brass">
-                  <Lock size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
-                  <span>
-                    {lockerExists
-                      ? 'An AES-256-GCM encrypted locker exists in this browser. Enter your master passphrase to unlock.'
-                      : 'Create a local zero-knowledge locker. Secrets are encrypted with your master passphrase before touching localStorage.'}
-                  </span>
-                </div>
+              <form onSubmit={handleCreateOrUnlock} className="stack">
+                <p style={{ fontSize: '0.88rem' }}>
+                  {lockerExists
+                    ? 'An encrypted locker already exists in this browser. Enter its master passphrase to unlock.'
+                    : 'Save secrets locally in this browser. Entries are encrypted with AES-256-GCM before hitting localStorage.'}
+                </p>
 
                 <div>
-                  <label className="vz-label" htmlFor="vz-master-pass">
-                    <span>{lockerExists ? 'Master Passphrase' : 'Create Master Passphrase (min 4 chars)'}</span>
+                  <label className="field-label" htmlFor="vz-master-pass">
+                    <span>{lockerExists ? 'Master passphrase' : 'Create master passphrase'}</span>
                   </label>
                   <input
                     id="vz-master-pass"
                     type="password"
                     required
-                    className="vz-input font-mono"
-                    placeholder="Enter master passphrase"
+                    className="field-input mono"
+                    placeholder="Minimum 4 characters"
                     value={masterPass}
                     onChange={(e) => setMasterPass(e.target.value)}
                   />
                 </div>
 
-                {lockerError && (
-                  <div className="vz-alert vz-alert-error">
-                    <AlertCircle size={16} />
-                    <span>{lockerError}</span>
-                  </div>
-                )}
+                {lockerError && <div className="notice notice-error">{lockerError}</div>}
 
-                <div className="vz-action-row">
-                  <button type="submit" className="vz-btn vz-btn-primary">
-                    <Unlock size={16} />
-                    <span>{lockerExists ? 'Unlock Local Locker' : 'Initialize Encrypted Locker'}</span>
+                <div className="btn-row">
+                  <button type="submit" className="btn btn-primary">
+                    {lockerExists ? 'Unlock locker' : 'Create locker'}
                   </button>
                   {lockerExists && (
-                    <button type="button" className="vz-btn vz-btn-danger" onClick={handleWipeLocker}>
-                      <Trash2 size={15} />
-                      <span>Wipe Storage</span>
+                    <button type="button" className="btn btn-danger" onClick={handleWipeLocker}>
+                      Delete locker
                     </button>
                   )}
                 </div>
               </form>
             ) : (
               <>
-                <form onSubmit={handleAddEntry} className="vz-form-stack">
-                  <div className="vz-row-2">
+                <form onSubmit={handleAddEntry} className="stack">
+                  <div className="cols-2">
                     <div>
-                      <label className="vz-label" htmlFor="vz-entry-title">
-                        <span>Entry Name</span>
+                      <label className="field-label" htmlFor="vz-entry-title">
+                        <span>Name</span>
                       </label>
                       <input
                         id="vz-entry-title"
                         type="text"
                         required
-                        className="vz-input"
-                        placeholder="e.g. AWS Prod Root Token"
+                        className="field-input"
+                        placeholder="e.g. Prod API token"
                         value={newTitle}
                         onChange={(e) => setNewTitle(e.target.value)}
                       />
                     </div>
                     <div>
-                      <label className="vz-label" htmlFor="vz-entry-secret">
-                        <span>Secret Value</span>
+                      <label className="field-label" htmlFor="vz-entry-secret">
+                        <span>Value</span>
                       </label>
                       <input
                         id="vz-entry-secret"
                         type="text"
                         required
-                        className="vz-input font-mono"
-                        placeholder="Paste token / password"
+                        className="field-input mono"
+                        placeholder="Paste secret"
                         value={newSecret}
                         onChange={(e) => setNewSecret(e.target.value)}
                       />
                     </div>
                   </div>
-                  <div className="vz-action-row">
-                    <button type="submit" className="vz-btn vz-btn-primary vz-btn-sm">
-                      <Plus size={14} />
-                      <span>Encrypt & Save Entry</span>
+                  <div className="btn-row">
+                    <button type="submit" className="btn btn-primary btn-sm">
+                      Save entry
                     </button>
-                    <button type="button" className="vz-btn vz-btn-secondary vz-btn-sm" onClick={handleLock}>
-                      <Lock size={14} />
-                      <span>Lock Vault</span>
+                    <button type="button" className="btn btn-secondary btn-sm" onClick={handleLock}>
+                      Lock
                     </button>
-                    <button type="button" className="vz-btn vz-btn-secondary vz-btn-sm" onClick={handleExportLockerBackup}>
-                      <Download size={14} />
-                      <span>Export Encrypted Backup</span>
+                    <button type="button" className="btn btn-secondary btn-sm" onClick={handleExportLockerBackup}>
+                      <Download size={13} />
+                      <span>Export backup</span>
                     </button>
                   </div>
                 </form>
 
-                <div className="vz-locker-list">
-                  {items.length === 0 ? (
-                    <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>
-                      Locker unlocked. Add your first encrypted secret above.
-                    </p>
-                  ) : (
-                    items.map((item) => {
+                {items.length === 0 ? (
+                  <p style={{ fontSize: '0.85rem', color: 'var(--ink-muted)' }}>
+                    Locker unlocked. No entries saved yet.
+                  </p>
+                ) : (
+                  <div className="locker-entries">
+                    {items.map((item) => {
                       const shown = Boolean(revealedIds[item.id]);
                       return (
-                        <div key={item.id} className="vz-locker-item">
+                        <div key={item.id} className="locker-row">
                           <div style={{ minWidth: 0 }}>
-                            <div className="vz-locker-item-title">{item.title}</div>
-                            <div className="vz-locker-item-meta">
-                              {shown ? item.secret : '••••••••••••••••••••••••'}
+                            <div className="locker-title">{item.title}</div>
+                            <div className="locker-val">
+                              {shown ? item.secret : '••••••••••••••••••••'}
                             </div>
                           </div>
-                          <div className="vz-action-row" style={{ flexShrink: 0 }}>
+                          <div className="btn-row" style={{ flexShrink: 0 }}>
                             <button
                               type="button"
-                              className="vz-btn vz-btn-ghost vz-btn-sm"
+                              className="btn btn-ghost btn-sm"
                               onClick={() => setRevealedIds((p) => ({ ...p, [item.id]: !p[item.id] }))}
-                              title={shown ? 'Hide secret' : 'Reveal secret'}
+                              title={shown ? 'Hide' : 'Show'}
                             >
                               {shown ? <EyeOff size={14} /> : <Eye size={14} />}
                             </button>
                             <button
                               type="button"
-                              className="vz-btn vz-btn-secondary vz-btn-sm"
+                              className="btn btn-secondary btn-sm"
                               onClick={() => copyText(item.secret, item.id)}
                             >
                               {copiedId === item.id ? <Check size={14} /> : <Copy size={14} />}
                             </button>
                             <button
                               type="button"
-                              className="vz-btn vz-btn-danger vz-btn-sm"
+                              className="btn btn-danger btn-sm"
                               onClick={() => handleDeleteEntry(item.id)}
-                              title="Delete entry"
+                              title="Delete"
                             >
                               <Trash2 size={14} />
                             </button>
                           </div>
                         </div>
                       );
-                    })
-                  )}
-                </div>
+                    })}
+                  </div>
+                )}
               </>
             )}
           </div>
 
-          <div className="vz-inspector-card">
-            <div className="vz-inspector-head">
-              <span className="vz-inspector-title">
-                <Database size={14} />
-                <span>Raw localStorage Ciphertext Proof</span>
-              </span>
+          <div className="output-pane">
+            <div className="output-head">
+              <span>LOCALSTORAGE CIPHERTEXT</span>
+              <span className="mono">vaultzero_locker_v1</span>
             </div>
-            <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', lineHeight: 1.55 }}>
-              This is the exact JSON written to <code className="font-mono">localStorage["vaultzero_locker_v1"]</code>. Even if someone inspects browser storage, only salted <code className="font-mono">AES-256-GCM</code> ciphertext is stored.
+            <p className="output-empty" style={{ padding: 0 }}>
+              Exact JSON currently stored in browser storage:
             </p>
-            <div className="vz-code-box">
-              {rawBlobPreview || '// No encrypted locker initialized yet.'}
+            <div className="output-code">
+              {rawBlobPreview || '// Empty — no locker initialized yet.'}
             </div>
           </div>
         </div>
       ) : (
-        <div className="vz-wb-grid">
-          <div className="vz-form-stack">
-            {/* Passphrase Generator */}
-            <div className="vz-inspector-card">
-              <div className="vz-inspector-head">
-                <span className="vz-inspector-title">CSPRNG Passphrase Generator</span>
-                <span className="font-mono" style={{ fontSize: '0.72rem', color: 'var(--accent-mint)' }}>
-                  {passResult.entropyBits} BITS ENTROPY
+        <div className="cols-2">
+          <div className="stack">
+            <div className="sub-card">
+              <div className="sub-card-head">
+                <span>Passphrase generator</span>
+                <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>
+                  ~{passResult.entropyBits} bits
                 </span>
               </div>
-              <div className="vz-code-box" style={{ fontSize: '0.9rem', color: 'var(--text-primary)' }}>
+              <div className="field-input mono" style={{ background: 'var(--bg-surface)' }}>
                 {passResult.value}
               </div>
-              <div className="vz-action-row">
+              <div className="btn-row">
                 <select
-                  className="vz-select"
+                  className="field-select"
                   style={{ width: 'auto' }}
                   value={wordCount}
                   onChange={(e) => {
@@ -367,35 +332,36 @@ export default function LockerAndKeysTab() {
                 </select>
                 <button
                   type="button"
-                  className="vz-btn vz-btn-secondary vz-btn-sm"
+                  className="btn btn-secondary btn-sm"
                   onClick={() => setPassResult(generatePassphrase(wordCount))}
                 >
-                  <RefreshCw size={14} />
-                  <span>Regenerate</span>
+                  <RefreshCw size={13} />
+                  <span>New</span>
                 </button>
                 <button
                   type="button"
-                  className="vz-btn vz-btn-primary vz-btn-sm"
+                  className="btn btn-primary btn-sm"
                   onClick={() => copyText(passResult.value, 'pass')}
                 >
-                  {copiedId === 'pass' ? <Check size={14} /> : <Copy size={14} />}
+                  {copiedId === 'pass' ? <Check size={13} /> : <Copy size={13} />}
                   <span>{copiedId === 'pass' ? 'Copied' : 'Copy'}</span>
                 </button>
               </div>
             </div>
 
-            {/* 256-bit Token / WireGuard Key Generator */}
-            <div className="vz-inspector-card">
-              <div className="vz-inspector-head">
-                <span className="vz-inspector-title">256-Bit Secret / WireGuard PSK</span>
-                <span className="font-mono" style={{ fontSize: '0.72rem', color: 'var(--accent-brass)' }}>
-                  {tokenResult.entropyBits} BITS
+            <div className="sub-card">
+              <div className="sub-card-head">
+                <span>256-bit random key</span>
+                <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>
+                  {tokenResult.entropyBits} bits
                 </span>
               </div>
-              <div className="vz-code-box">{tokenResult.value}</div>
-              <div className="vz-action-row">
+              <div className="field-input mono" style={{ wordBreak: 'break-all' }}>
+                {tokenResult.value}
+              </div>
+              <div className="btn-row">
                 <select
-                  className="vz-select"
+                  className="field-select"
                   style={{ width: 'auto' }}
                   value={tokenFormat}
                   onChange={(e) => {
@@ -405,99 +371,87 @@ export default function LockerAndKeysTab() {
                   }}
                 >
                   <option value="base64url">Base64URL</option>
-                  <option value="base64">Base64 (WireGuard PSK)</option>
-                  <option value="hex">Hex (256-bit)</option>
-                  <option value="env">API Key (vz_live_...)</option>
+                  <option value="base64">Base64</option>
+                  <option value="hex">Hex</option>
+                  <option value="env">Token (vz_live_...)</option>
                 </select>
                 <button
                   type="button"
-                  className="vz-btn vz-btn-secondary vz-btn-sm"
+                  className="btn btn-secondary btn-sm"
                   onClick={() => setTokenResult(generateToken(32, tokenFormat))}
                 >
-                  <RefreshCw size={14} />
-                  <span>New Key</span>
+                  <RefreshCw size={13} />
+                  <span>New</span>
                 </button>
                 <button
                   type="button"
-                  className="vz-btn vz-btn-primary vz-btn-sm"
+                  className="btn btn-primary btn-sm"
                   onClick={() => copyText(tokenResult.value, 'tok')}
                 >
-                  {copiedId === 'tok' ? <Check size={14} /> : <Copy size={14} />}
+                  {copiedId === 'tok' ? <Check size={13} /> : <Copy size={13} />}
                   <span>{copiedId === 'tok' ? 'Copied' : 'Copy'}</span>
                 </button>
               </div>
             </div>
           </div>
 
-          <div className="vz-form-stack">
-            {/* ECDSA P-256 Keypair Generator */}
-            <div className="vz-inspector-card">
-              <div className="vz-inspector-head">
-                <span className="vz-inspector-title">ECDSA P-256 Keypair (WebCrypto)</span>
-                <button
-                  type="button"
-                  className="vz-btn vz-btn-secondary vz-btn-sm"
-                  onClick={handleGenerateKeypair}
-                >
-                  <KeyRound size={14} />
-                  <span>{keypair ? 'Rotate Keypair' : 'Generate Keypair'}</span>
+          <div className="stack">
+            <div className="sub-card">
+              <div className="sub-card-head">
+                <span>ECDSA P-256 keypair</span>
+                <button type="button" className="btn btn-secondary btn-sm" onClick={handleGenerateKeypair}>
+                  {keypair ? 'Regenerate' : 'Generate'}
                 </button>
               </div>
               {!keypair ? (
-                <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-                  Generate a real exportable ECDSA P-256 public/private PEM keypair via <code className="font-mono">crypto.subtle.generateKey</code>.
+                <p style={{ fontSize: '0.84rem' }}>
+                  Creates an exportable P-256 public/private PEM pair using WebCrypto.
                 </p>
               ) : (
                 <>
-                  <div className="vz-spec-row">
-                    <span className="vz-spec-key">FINGERPRINT</span>
-                    <span className="vz-spec-val mint">{keypair.fingerprint}</span>
+                  <div className="mono" style={{ fontSize: '0.74rem', color: 'var(--ink-secondary)' }}>
+                    Fingerprint: {keypair.fingerprint}
                   </div>
-                  <div className="vz-code-box" style={{ maxHeight: '110px' }}>{keypair.publicPem}</div>
-                  <div className="vz-action-row">
+                  <div className="output-code" style={{ maxHeight: '105px' }}>
+                    {keypair.publicPem}
+                  </div>
+                  <div className="btn-row">
                     <button
                       type="button"
-                      className="vz-btn vz-btn-secondary vz-btn-sm"
+                      className="btn btn-secondary btn-sm"
                       onClick={() => copyText(keypair.publicPem, 'pub')}
                     >
-                      {copiedId === 'pub' ? <Check size={14} /> : <Copy size={14} />}
-                      <span>Copy Public PEM</span>
+                      {copiedId === 'pub' ? <Check size={13} /> : <Copy size={13} />}
+                      <span>Public PEM</span>
                     </button>
                     <button
                       type="button"
-                      className="vz-btn vz-btn-secondary vz-btn-sm"
+                      className="btn btn-secondary btn-sm"
                       onClick={() => copyText(keypair.privatePem, 'priv')}
                     >
-                      {copiedId === 'priv' ? <Check size={14} /> : <Copy size={14} />}
-                      <span>Copy Private PEM</span>
+                      {copiedId === 'priv' ? <Check size={13} /> : <Copy size={13} />}
+                      <span>Private PEM</span>
                     </button>
                   </div>
                 </>
               )}
             </div>
 
-            {/* Live SHA-256 / SHA-512 Hasher */}
-            <div className="vz-inspector-card">
-              <div className="vz-inspector-head">
-                <span className="vz-inspector-title">Instant SHA-256 / SHA-512 Digest</span>
+            <div className="sub-card">
+              <div className="sub-card-head">
+                <span>SHA-256 / SHA-512 hash</span>
               </div>
               <input
                 type="text"
-                className="vz-input font-mono"
-                placeholder="Type or paste text to hash locally..."
+                className="field-input mono"
+                placeholder="Type text to hash..."
                 value={hashInput}
                 onChange={(e) => handleHashChange(e.target.value)}
               />
               {hashOutput.sha256 && (
-                <div className="vz-spec-list">
-                  <div className="vz-spec-row">
-                    <span className="vz-spec-key">SHA-256</span>
-                    <span className="vz-spec-val">{hashOutput.sha256}</span>
-                  </div>
-                  <div className="vz-spec-row">
-                    <span className="vz-spec-key">SHA-512</span>
-                    <span className="vz-spec-val">{hashOutput.sha512.slice(0, 48)}...</span>
-                  </div>
+                <div className="mono" style={{ fontSize: '0.74rem', wordBreak: 'break-all', color: 'var(--ink-secondary)', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                  <div><strong>SHA-256:</strong> {hashOutput.sha256}</div>
+                  <div><strong>SHA-512:</strong> {hashOutput.sha512.slice(0, 56)}...</div>
                 </div>
               )}
             </div>

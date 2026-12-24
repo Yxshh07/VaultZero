@@ -1,84 +1,43 @@
 import React from 'react';
-import { ShieldOff, FileKey2, TerminalSquare } from 'lucide-react';
 
 export default function PurposeSection() {
-  const flowSteps = [
-    {
-      step: 'STAGE 01',
-      title: 'Plaintext in RAM',
-      desc: 'You enter a secret, .env file, or local document directly inside your browser memory.',
-    },
-    {
-      step: 'STAGE 02',
-      title: 'Local Key Derivation',
-      desc: 'WebCrypto generates a 256-bit key or derives one via PBKDF2-SHA256 (310,000 rounds).',
-    },
-    {
-      step: 'STAGE 03',
-      title: 'AES-256-GCM Seal',
-      desc: 'Data is authenticated and sealed with a fresh 96-bit CSPRNG IV into a compact envelope.',
-    },
-    {
-      step: 'STAGE 04',
-      title: 'Zero-Server Transit',
-      desc: 'Share the #seal URL fragment (never sent to HTTP servers) or save the .vzero file anywhere.',
-    },
-  ];
-
-  const pillars = [
-    {
-      icon: ShieldOff,
-      title: 'Why "VaultZero"? Zero Knowledge by Design',
-      desc: 'Traditional secret managers store your data on someone else’s servers. VaultZero has zero backend database—there is nothing to breach, subpoena, or leak because encryption and decryption happen strictly inside your browser.',
-    },
-    {
-      icon: FileKey2,
-      title: 'Built for Secrets, Files, & Local Lockers',
-      desc: 'Share one-time .env credentials without leaving plaintext in Slack or email, wrap sensitive PDFs or keys into tamper-evident .vzero files, or lock notes in an encrypted browser vault.',
-    },
-    {
-      icon: TerminalSquare,
-      title: 'Verifiable Cryptography, Not Marketing Fluff',
-      desc: 'Every sealed secret exposes its exact IV, salt, key mode, and SHA-256 fingerprint—and your local locker displays the exact ciphertext written to localStorage so you can verify zero plaintext is stored.',
-    },
-  ];
-
   return (
-    <section className="vz-section" id="purpose">
-      <div className="container">
-        <div className="vz-section-head">
-          <div className="vz-eyebrow">Purpose & Architecture</div>
-          <h2 style={{ marginTop: '0.85rem' }}>
-            What VaultZero Is Built For
-          </h2>
+    <section className="doc-section" id="purpose">
+      <div className="wrap editorial-grid">
+        <div className="editorial-lead">
+          <h2>What VaultZero is for</h2>
           <p>
-            VaultZero gives engineers, teams, and privacy-conscious users a clean, verifiable way to encrypt and share sensitive data without trusting any server or third-party cloud.
+            A plain browser tool for encrypting text and files without sending secrets to a backend server.
           </p>
         </div>
 
-        <div className="vz-flow-strip">
-          {flowSteps.map((item) => (
-            <div key={item.step} className="vz-flow-node">
-              <div className="vz-flow-step">{item.step}</div>
-              <h4>{item.title}</h4>
-              <p>{item.desc}</p>
-            </div>
-          ))}
-        </div>
+        <div className="prose-col">
+          <p>
+            Most secret-sharing sites store your message in a database and hand you a short ID. Even if they encrypt it first, you still have to trust their servers, logs, and retention policy. VaultZero has no backend database at all—every encryption and decryption step runs inside your browser using <code className="mono">window.crypto.subtle</code>.
+          </p>
 
-        <div className="vz-pillars-grid">
-          {pillars.map((pillar) => {
-            const Icon = pillar.icon;
-            return (
-              <div key={pillar.title} className="vz-panel vz-pillar-card">
-                <div className="vz-pillar-icon">
-                  <Icon size={18} />
-                </div>
-                <h3>{pillar.title}</h3>
-                <p>{pillar.desc}</p>
-              </div>
-            );
-          })}
+          <p>
+            When you create a share link, the encrypted payload (and optionally the one-time key) is placed inside the URL <code className="mono">#hash</code> fragment. Browsers do not include the hash fragment in HTTP requests, so the host serving the page never sees what is inside.
+          </p>
+
+          <div className="flow-table">
+            <div className="flow-cell">
+              <strong>1. Plaintext stays in memory</strong>
+              <span>Secrets, .env blocks, and files are read strictly in browser RAM and never uploaded.</span>
+            </div>
+            <div className="flow-cell">
+              <strong>2. Key generation or PBKDF2</strong>
+              <span>Either a random 256-bit key is created, or your passphrase is stretched with 310,000 PBKDF2-SHA256 rounds.</span>
+            </div>
+            <div className="flow-cell">
+              <strong>3. AES-256-GCM encryption</strong>
+              <span>Each payload gets a fresh 96-bit IV and an authentication tag so tampering fails immediately.</span>
+            </div>
+            <div className="flow-cell">
+              <strong>4. Portable output</strong>
+              <span>Send the #seal link over chat, save a .vzero file to cloud storage, or keep entries in your local locker.</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>

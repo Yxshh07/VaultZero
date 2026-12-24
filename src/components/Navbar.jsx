@@ -1,78 +1,62 @@
 import React, { useState } from 'react';
-import { Lock, Unlock, Menu, X } from 'lucide-react';
+import { Lock, Menu, X } from 'lucide-react';
 import { isWebCryptoSupported } from '../utils/cryptoEngine';
 
 export default function Navbar({ onJumpToTab }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const cryptoReady = isWebCryptoSupported();
 
-  const handleNavTab = (tab) => {
+  const jumpTo = (tab) => {
     setMobileOpen(false);
     onJumpToTab(tab);
     document.getElementById('workbench')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
-    <header className="vz-header">
-      <div className="container vz-header-inner">
-        <a href="#top" className="vz-brand" aria-label="VaultZero Home">
-          <div className="vz-brand-mark">
-            <Lock size={17} />
-          </div>
-          <div className="vz-brand-text">
-            <span className="vz-brand-name">
-              Vault<span>Zero</span>
-            </span>
-            <span className="vz-brand-sub">Zero-Knowledge Vault</span>
-          </div>
+    <header className="site-header">
+      <div className="wrap header-row">
+        <a href="#top" className="site-logo">
+          <Lock size={16} />
+          <span>VaultZero</span>
         </a>
 
-        <nav className="vz-nav" aria-label="Primary">
+        <nav className="site-nav" aria-label="Primary">
           <a href="#workbench">Workbench</a>
-          <a href="#purpose">What It Does</a>
-          <a href="#how-to-use">How to Use</a>
-          <a href="#faq">Specs & FAQ</a>
+          <a href="#purpose">Purpose</a>
+          <a href="#how-to-use">How to use</a>
+          <a href="#faq">FAQ</a>
         </nav>
 
-        <div className="vz-header-actions">
-          <div className="vz-crypto-pill" title="Native browser Web Crypto API">
-            <span className="vz-status-dot" />
-            <span>{cryptoReady ? 'AES-256-GCM READY' : 'CRYPTO UNAVAILABLE'}</span>
-          </div>
+        <div className="header-right">
+          <span className="crypto-status">
+            {cryptoReady ? 'WebCrypto ready' : 'WebCrypto unavailable'}
+          </span>
 
           <button
             type="button"
-            className="vz-btn vz-btn-secondary vz-btn-sm"
-            onClick={() => handleNavTab('unseal')}
+            className="btn btn-secondary btn-sm"
+            onClick={() => jumpTo('unseal')}
           >
-            <Unlock size={14} />
-            <span>Unseal Link</span>
+            Decrypt link
           </button>
 
           <button
             type="button"
-            className="vz-mobile-btn"
+            className="nav-toggle"
             onClick={() => setMobileOpen((prev) => !prev)}
-            aria-label="Toggle menu"
+            aria-label="Toggle navigation"
           >
-            {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
       </div>
 
       {mobileOpen && (
-        <div className="vz-mobile-menu">
+        <div className="mobile-nav">
           <a href="#workbench" onClick={() => setMobileOpen(false)}>Workbench</a>
-          <a href="#purpose" onClick={() => setMobileOpen(false)}>What It Does</a>
-          <a href="#how-to-use" onClick={() => setMobileOpen(false)}>How to Use</a>
-          <a href="#faq" onClick={() => setMobileOpen(false)}>Specs & FAQ</a>
-          <button
-            type="button"
-            className="vz-btn vz-btn-primary vz-btn-sm"
-            onClick={() => handleNavTab('seal')}
-          >
-            Seal a New Secret
-          </button>
+          <a href="#purpose" onClick={() => setMobileOpen(false)}>Purpose</a>
+          <a href="#how-to-use" onClick={() => setMobileOpen(false)}>How to use</a>
+          <a href="#faq" onClick={() => setMobileOpen(false)}>FAQ</a>
         </div>
       )}
     </header>
